@@ -29,7 +29,7 @@ services:
       - key: RATE_LIMIT_PER_MINUTE
         value: "60"
 
-  - type: static
+  - type: static_site
     name: clarifysql-ui
     rootDir: frontend
     buildCommand: npm ci && npm run build
