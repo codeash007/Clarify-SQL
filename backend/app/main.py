@@ -1,10 +1,12 @@
 from __future__ import annotations
 
 from contextlib import asynccontextmanager
+from pathlib import Path
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
+from fastapi.staticfiles import StaticFiles
 
 from app.api.routes import create_api_router
 from app.core.config import Settings, get_settings
@@ -63,6 +65,12 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         )
 
     app.include_router(create_api_router())
+
+    # Serve the Vite production build from the same free Render web service.
+    frontend_dist = Path(__file__).resolve().parents[2] / "frontend" / "dist"
+    if frontend_dist.is_dir():
+        app.mount("/", StaticFiles(directory=frontend_dist, html=True), name="frontend")
+
     return app
 
 
