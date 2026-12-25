@@ -29,16 +29,10 @@ services:
       - key: RATE_LIMIT_PER_MINUTE
         value: "60"
 
-  - type: static_site
+  - type: web
     name: clarifysql-ui
+    runtime: node
     rootDir: frontend
     buildCommand: npm ci && npm run build
-    staticPublishPath: dist
+    startCommand: npx --yes serve -s dist -l $PORT
     autoDeploy: true
-    routes:
-      - type: rewrite
-        source: /api/*
-        destination: https://clarifysql-api.onrender.com/api/*
-      - type: rewrite
-        source: /*
-        destination: /index.html
