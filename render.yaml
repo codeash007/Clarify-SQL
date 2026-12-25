@@ -1,10 +1,9 @@
 services:
   - type: web
-    name: clarifysql-api
+    name: clarifysql
     runtime: python
-    rootDir: backend
-    buildCommand: pip install -r requirements.txt
-    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    buildCommand: pip install -r backend/requirements.txt && npm --prefix frontend ci && npm --prefix frontend run build
+    startCommand: cd backend && uvicorn app.main:app --host 0.0.0.0 --port $PORT
     healthCheckPath: /api/health
     autoDeploy: true
     envVars:
@@ -21,18 +20,10 @@ services:
       - key: AUDIT_SQLITE_PATH
         value: data/app_state.sqlite
       - key: CORS_ORIGINS
-        value: https://clarifysql-ui.onrender.com
+        value: "*"
       - key: DB_MAX_ROWS
         value: "100"
       - key: DB_STATEMENT_TIMEOUT_SECONDS
         value: "10"
       - key: RATE_LIMIT_PER_MINUTE
         value: "60"
-
-  - type: web
-    name: clarifysql-ui
-    runtime: node
-    rootDir: frontend
-    buildCommand: npm ci && npm run build
-    startCommand: npx --yes serve -s dist -l $PORT
-    autoDeploy: true
