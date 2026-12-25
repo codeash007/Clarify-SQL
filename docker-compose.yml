@@ -1,0 +1,23 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: text_to_sql_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: company_analytics
+      POSTGRES_USER: analytics_admin
+      POSTGRES_PASSWORD: change_me_admin_password
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./backend/db/postgres_schema.sql:/docker-entrypoint-initdb.d/01_schema.sql:ro
+      - ./backend/db/postgres_readonly_role.sql:/docker-entrypoint-initdb.d/02_readonly_role.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U analytics_admin -d company_analytics"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  pgdata:
